@@ -1,0 +1,28 @@
+node_modules/
+.next/
+dist/
+build/
+backend/target/
+target/
+src-tauri/target/
+.build/
+artifacts/
+*.log
+__pycache__/
+*.py[cod]
+
+# Local credentials and VPN profiles
+.env
+.env.*
+!.env.example
+*.ovpn
+*.wg
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Built installers
+*.deb
+*.rpm
+*.AppImage

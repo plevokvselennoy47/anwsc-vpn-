@@ -1,0 +1,25 @@
+[package]
+name = "anwsc-zpn-backend"
+version = "1.0.0"
+edition = "2021"
+description = "Containerized companion backend for ANWSC(ZPN)"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+libc = "0.2"
+log = "0.4"
+dirs-next = "2.0"
+parking_lot = "0.12"
+thiserror = "1.0"
+toml = "0.8"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

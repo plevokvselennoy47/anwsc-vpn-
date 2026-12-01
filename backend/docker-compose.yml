@@ -1,0 +1,33 @@
+services:
+  backend:
+    image: anwsc-zpn-backend:1.0.0
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    environment:
+      ANWSC_BACKEND_TOKEN: ${ANWSC_BACKEND_TOKEN:?token required}
+      ANWSC_SESSION_ID: ${ANWSC_SESSION_ID:?session required}
+      ANWSC_SESSION_TTL_SECONDS: "3600"
+      ANWSC_BACKEND_BIND: "0.0.0.0:8787"
+      ANWSC_CONTAINER_MODE: "1"
+      RUST_LOG: "warn"
+    ports:
+      - "127.0.0.1:${ANWSC_BACKEND_PORT:-8787}:8787"
+    restart: "no"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -q -O- --header="X-ANWSC-TOKEN: ${ANWSC_BACKEND_TOKEN}"
+          http://127.0.0.1:8787/health >/dev/null || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s

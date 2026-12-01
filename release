@@ -1,0 +1,63 @@
+{
+  "app": "anwsc_zpn",
+  "version": "1.0.0",
+  "filenum": 1,
+  "channel": "stable",
+  "artifact": "anwsc-zpn-installer.cmd",
+  "history": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-22",
+      "details": "- Первый выпуск ANWSC™(ZPN)\n- Кнопка включения/выключения VPN и живые графики трафика и ping на главной\n- Импорт Xray-совместимых конфигов: VLESS Reality, VMess, Trojan, Shadowsocks, Socks\n- Проверка обновлений по совместимому release-манифесту\n- Release-лента и раздел «Обновления»\n- Сброс нумерации версий на 1.0.0"
+    }
+  ],
+  "linux": {
+    "block": [],
+    "stable": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    },
+    "beta": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    }
+  },
+  "macos": {
+    "block": [],
+    "stable": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    },
+    "beta": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    }
+  },
+  "windows": {
+    "block": [],
+    "stable": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    },
+    "stable_arm": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    },
+    "beta": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    },
+    "beta_arm": {
+      "version": "1.0.0",
+      "link": "",
+      "details": "Первый выпуск ANWSC™(ZPN)"
+    }
+  }
+}

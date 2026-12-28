@@ -27,16 +27,44 @@ mod config {
             .unwrap_or_else(|| PathBuf::from("/tmp"))
             .join("anwsc-zpn")
     }
+
+    /// Порт `config::is_valid_dns_server` из src-tauri (для vpn_singbox).
+    pub(crate) fn is_valid_dns_server(value: &str) -> bool {
+        if value.trim().is_empty() || value.len() > 253 {
+            return false;
+        }
+        if let Ok(address) = value.parse::<std::net::IpAddr>() {
+            return !address.is_unspecified();
+        }
+        super::settings::is_valid_hostname(value)
+    }
 }
 
 #[path = "../../src-tauri/src/vpn_profile.rs"]
 mod vpn_profile;
+#[path = "../../src-tauri/src/vpn_singbox.rs"]
+mod vpn_singbox;
 #[path = "../../src-tauri/src/vpn_import.rs"]
 mod vpn_import;
 #[path = "../../src-tauri/src/updater.rs"]
 mod updater;
 #[path = "../../src-tauri/src/network.rs"]
 mod network;
+#[path = "../../src-tauri/src/settings.rs"]
+mod settings;
+#[path = "../../src-tauri/src/vpn_manager.rs"]
+mod vpn_manager;
+#[path = "../../src-tauri/src/config.rs"]
+mod app_config;
+
+/// Мост: `vpn_manager` обращается к `crate::config::AppConfig`, который в
+/// контейнерном бэкенде живёт в модуле `app_config` (модуль `config` занят
+/// локальным `config_dir()`).
+#[allow(dead_code)]
+mod config_shim {
+    pub use crate::app_config::AppConfig;
+}
+use config_shim as config_real;
 
 const VERSION: &str = "1.0.0";
 const MAX_HEADER_BYTES: usize = 64 * 1024;
@@ -250,6 +278,41 @@ fn route(method: &str, path: &str, body: &[u8], session: &str) -> (u16, Value) {
             Ok(value) => (200, value),
             Err(error) => (500, json!({ "error": error.to_string() })),
         },
+        ("POST", "/v1/settings/normalize") => {
+            let raw: Value = match serde_json::from_slice(body) {
+                Ok(value) => value,
+                Err(error) => {
+                    return (400, json!({ "error": error.to_string() }));
+                }
+            };
+            let normalized = settings::normalize_settings(Some(&raw));
+            match serde_json::to_value(normalized) {
+                Ok(value) => (200, value),
+                Err(error) => (500, json!({ "error": error.to_string() })),
+            }
+        }
+        ("POST", "/v1/settings/to-backend") => {
+            let raw: Value = match serde_json::from_slice(body) {
+                Ok(value) => value,
+                Err(error) => {
+                    return (400, json!({ "error": error.to_string() }));
+                }
+            };
+            let normalized = settings::normalize_settings(Some(&raw));
+            (200, settings::to_backend_config(&normalized))
+        }
+        ("POST", "/v1/settings/from-backend") => {
+            let raw: Value = match serde_json::from_slice(body) {
+                Ok(value) => value,
+                Err(error) => {
+                    return (400, json!({ "error": error.to_string() }));
+                }
+            };
+            match serde_json::to_value(settings::from_backend_config(&raw)) {
+                Ok(value) => (200, value),
+                Err(error) => (500, json!({ "error": error.to_string() })),
+            }
+        }
         _ => (404, json!({ "error": "not found" })),
     }
 }

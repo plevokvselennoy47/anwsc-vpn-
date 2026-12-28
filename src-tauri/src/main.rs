@@ -12,6 +12,7 @@ use tauri::{
 
 mod backend_container;
 mod config;
+mod settings;
 mod logger;
 mod network;
 mod platform;
